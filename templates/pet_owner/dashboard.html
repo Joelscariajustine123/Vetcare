@@ -27,7 +27,9 @@
         <li class="dash-menu-item" data-page="reports">Medical Reports</li>
         <li class="dash-menu-item" data-page="add-pet">Add Pet</li>
         <li class="dash-menu-item" data-page="profile">Settings</li>
-        <a href="{% url 'accounts:logout' %}"><li class="dash-menu-item" data-page="profile">Logout</li></a>
+        <a href="{% url 'accounts:logout' %}">
+          <li class="dash-menu-item" data-page="profile">Logout</li>
+        </a>
       </ul>
     </aside>
 
@@ -98,13 +100,21 @@
           <tr>
             <th>Pet</th>
             <th>Owner</th>
-            
+            <th>Actions</th>
           </tr>
 
           {% for p in pets %}
           <tr>
             <td>{{ p.name }} ({{ p.species }})</td>
             <td>{{ p.owner.username }}</td>
+
+            <td>
+              <button class="dash-btn dash-blue dash-small" onclick="showPetDetails('{{ p.id }}')">
+                View Details
+              </button>
+            </td>
+
+
           </tr>
           {% empty %}
           <tr>
@@ -113,6 +123,7 @@
           {% endfor %}
         </table>
       </section>
+
 
 
 
