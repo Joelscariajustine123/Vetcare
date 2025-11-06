@@ -1,0 +1,180 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ doctor.username }} | VetCare Doctor Dashboard</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+  <div class="dash-wrapper">
+
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+      <div class="dash-logo">
+        <img src="{% static 'images/logos/logo.png' %}">
+        <h2>Vet<span>Care</span></h2>
+      </div>
+
+      <ul class="dash-menu">
+        <li class="dash-menu-item dash-menu-active" data-page="dashboard">Dashboard</li>
+        <li class="dash-menu-item" data-page="appointments">My Appointments</li>
+        <li class="dash-menu-item" data-page="owners">My Pet Owners</li>
+        <li class="dash-menu-item" data-page="reports">Medical Reports</li>
+        <li class="dash-menu-item" data-page="profile">Settings</li>
+        <li><a href="{% url 'accounts:logout' %}" class="dash-menu-item">Logout</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dash-content">
+
+      <!-- HEADER -->
+      <div class="dash-header">
+        <h2 class="dash-title">Welcome, Dr. {{ doctor.username }}</h2>
+        <div class="dash-profile-btn" data-page="profile">
+          <img src="https://cdn-icons-png.flaticon.com/512/9131/9131529.png">
+        </div>
+      </div>
+
+      <!-- PAGE 1: Dashboard -->
+      <section id="dashboard" class="dash-page">
+
+        <div class="dash-cards">
+          <div class="dash-card">
+            <div class="dash-card-icon">🐾</div>
+            <h3>{{ todays_appointments|length }}</h3>
+            <p>Today's Appointments</p>
+          </div>
+
+          <div class="dash-card">
+            <div class="dash-card-icon">📋</div>
+            <h3>{{ appointments|length }}</h3>
+            <p>Total Appointments</p>
+          </div>
+        </div>
+
+        <h3 class="dash-subtitle">Upcoming Appointments</h3>
+        <div class="dash-appointments">
+
+          {% for a in todays_appointments %}
+          <div class="dash-appointment">
+            <div>
+              <p class="time">{{ a.time }}</p>
+              <p><b>{{ a.pet_name }}</b></p>
+              <p class="owner">{{ a.pet_owner.username }}</p>
+            </div>
+            <a href="{% url 'doctor:complete_appointment' a.id %}" class="dash-btn dash-green">
+              Start Cunsulting
+            </a>
+
+          </div>
+          {% empty %}
+          <p class="empty-text">No appointments today.</p>
+          {% endfor %}
+
+        </div>
+      </section>
+
+
+      <!-- PAGE 2: My Appointments -->
+      <section id="appointments" class="dash-page hide">
+        <h2 class="dash-title">My Appointments</h2>
+
+        <table class="dash-table">
+          <tr>
+            <th>Pet</th>
+            <th>Owner</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+
+          {% for a in appointments %}
+          <tr>
+            <td>{{ a.pet_name }}</td>
+            <td>{{ a.pet_owner.username }}</td>
+            <td>{{ a.date }}</td>
+            <td>{{ a.time }}</td>
+            <td>{{ a.status }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" style="text-align:center;">No appointments scheduled.</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </section>
+
+
+      <!-- PAGE 3: My Pet Owners -->
+      <section id="owners" class="dash-page hide">
+        <h2 class="dash-title">My Patients (Pets)</h2>
+
+        <table class="dash-table">
+          <tr>
+            <th>Pet</th>
+            <th>Owner</th>
+            <th>View Reports</th>
+            <th>Add Report</th>
+          </tr>
+
+          {% for p in pets %}
+          <tr>
+            <td>{{ p.name }} ({{ p.species }})</td>
+            <td>{{ p.owner.username }} - {{ p.owner.email|default:"No email" }}</td>
+
+            <td>
+              <a href="{% url 'doctor:pet_reports' p.id %}" class="dash-btn dash-blue dash-small">
+                View Reports
+              </a>
+            </td>
+
+            <td>
+              <a href="{% url 'doctor:add_report' p.id %}" class="dash-btn dash-green dash-small">
+                + Add Report
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4" style="text-align:center;">No pets assigned to you yet.</td>
+          </tr>
+          {% endfor %}
+        </table>
+
+      </section>
+
+
+
+      <!-- PAGE 4: Medical Reports Placeholder -->
+      <section id="reports" class="dash-page hide">
+        <h2 class="dash-title">Medical Reports</h2>
+        <p style="text-align:center; opacity:0.5;">Reports Module Coming Soon</p>
+      </section>
+
+
+      <!-- PAGE 5: Profile -->
+      <section id="profile" class="dash-page hide">
+        <h2 class="dash-title">Profile Settings</h2>
+
+        <form class="dash-form" method="POST">
+          {% csrf_token %}
+          <input type="text" class="dash-input" name="username" placeholder="Name" value="{{ doctor.username }}">
+          <input type="email" class="dash-input" name="email" value="{{ doctor.email }}" placeholder="Email">
+          <input type="password" class="dash-input" placeholder="Change Password (optional)">
+          <button type="submit" class="dash-btn dash-green">Save Changes</button>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="{% static 'js/dashboard.js' %}"></script>
+</body>
+
+</html>

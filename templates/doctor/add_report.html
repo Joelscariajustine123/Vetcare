@@ -1,0 +1,119 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Report - {{ pet.name }}</title>
+
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  <style>
+    .report-wrapper {
+      max-width: 600px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .report-title {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .dash-input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #cfcfcf;
+      background: #fafafa;
+      font-size: 15px;
+      transition: 0.2s;
+    }
+
+    .dash-input:focus {
+      border-color: #3b82f6;
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, .25);
+      outline: none;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .dash-btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      border: none;
+      transition: 0.25s;
+      text-decoration: none;
+    }
+
+    .dash-green {
+      background: #2ecc71;
+      color: #fff;
+    }
+
+    .dash-green:hover {
+      background: #27ae60;
+    }
+
+    .dash-outline {
+      background: #fff;
+      border: 2px solid #bbb;
+      color: #555;
+    }
+
+    .dash-outline:hover {
+      border-color: #333;
+      color: #111;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div class="report-wrapper">
+
+    <h2 class="report-title">Add Medical Report for <span style="color:#3498db;">{{ pet.name }}</span></h2>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <textarea name="diagnosis" class="dash-input" rows="3" placeholder="Diagnosis (Required)" required></textarea>
+
+      <textarea name="treatment" class="dash-input" rows="3" placeholder="Treatment (Optional)"></textarea>
+
+      <textarea name="notes" class="dash-input" rows="3" placeholder="Extra Notes (Optional)"></textarea>
+
+      <div class="btn-row">
+        <button class="dash-btn dash-green" type="submit">Save Report</button>
+        <a href="{% url 'doctor:pet_reports' pet.id %}" class="dash-btn dash-outline">Cancel</a>
+      </div>
+
+    </form>
+
+  </div>
+
+</body>
+
+</html>

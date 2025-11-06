@@ -1,0 +1,199 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare Admin Dashboard</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<div class="dash-wrapper">
+
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+        <div class="dash-logo">
+            <img src="{% static 'images/logos/logo.png' %}">
+            <h2>Vet<span>Care</span></h2>
+        </div>
+
+        <ul class="dash-menu">
+            <li class="dash-menu-item dash-menu-active" data-page="dashboard">Dashboard</li>
+            <li class="dash-menu-item" data-page="manage-doctors">Manage Doctors</li>
+            <li class="dash-menu-item" data-page="manage-medical-store">Manage Medical Store</li>
+            <li class="dash-menu-item" data-page="manage-pet-owners">Manage Pet Owners</li>
+            <li class="dash-menu-item" data-page="add-doctor">Add New Doctor</li>
+            <li><a href="{% url 'accounts:logout' %}" class="dash-menu-item" style="text-decoration: none; color: rgb(91, 86, 86);">Logout</a></li>
+        </ul>
+    </aside>
+
+
+    <!-- Right Content -->
+    <main class="dash-content">
+
+        <!-- PAGE 1: Dashboard -->
+        <section id="dashboard" class="dash-page">
+            <h2 class="dash-title">Admin Dashboard</h2>
+
+            <div class="dash-cards">
+                <div class="dash-card dash-blue">
+                    <h3>{{ total_doctors }}</h3>
+                    <p>Total Doctors</p>
+                </div>
+                <div class="dash-card dash-green">
+                    <h3>{{ total_medical_stores }}</h3>
+                    <p>Total Medical Stores</p>
+                </div>
+                <div class="dash-card dash-teal">
+                    <h3>{{ total_pet_owners }}</h3>
+                    <p>Total Pet Owners</p>
+                </div>
+                <div class="dash-card dash-aqua">
+                    <h3>{{ total_pets_registered }}</h3>
+                    <p>Total Pets Registered</p>
+                </div>
+            </div>
+
+            <h3 class="dash-subtitle">Recent User Registrations</h3>
+
+            <table class="dash-table">
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+
+                {% for i in users %}
+                <tr>
+                    <td>{{ i.username }}</td>
+                    <td>{{ i.email|default:"N/A" }}</td>
+                    <td>{{ i.role }}</td>
+                    <td>
+                        <a href="{% url 'adminapp:edit_user' i.id %}" class="dash-btn dash-blue dash-small">Edit</a>
+                        <a href="{% url 'adminapp:delete_user' i.id %}" class="dash-btn dash-blue dash-small"
+                           onclick="return confirm('Are you sure you want to delete this user?');">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </section>
+
+
+        <!-- PAGE 2: Manage Doctors -->
+        <section id="manage-doctors" class="dash-page hide">
+            <h2 class="dash-title">Doctor Management</h2>
+
+            <table class="dash-table">
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Date Joined</th>
+                    <th>Actions</th>
+                </tr>
+                {% for d in doctors %}
+                <tr>
+                    <td>Dr. {{ d.username }}</td>
+                    <td>{{ d.email|default:"N/A" }}</td>
+                    <td>{{ d.date_joined|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'adminapp:edit_user' d.id %}" class="dash-btn dash-blue dash-small">Edit</a>
+                        <a href="{% url 'adminapp:delete_user' d.id %}" class="dash-btn dash-blue dash-small"
+                           onclick="return confirm('Are you sure you want to delete this doctor?');">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="text-align:center;">No doctors registered.</td></tr>
+                {% endfor %}
+            </table>
+        </section>
+
+
+        <!-- PAGE 3: Manage Medical Stores -->
+        <section id="manage-medical-store" class="dash-page hide">
+            <h2 class="dash-title">Medical Store Management</h2>
+
+            <table class="dash-table">
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Under Doctor</th>
+                    <th>Actions</th>
+                </tr>
+                {% for m in medical_stores %}
+                <tr>
+                    <td>{{ m.username }}</td>
+                    <td>{{ m.email|default:"N/A" }}</td>
+                    <td>{{ m.head.username }}</td>
+                    <td>
+                        <a href="{% url 'adminapp:edit_user' m.id %}" class="dash-btn dash-blue dash-small">Edit</a>
+                        <a href="{% url 'adminapp:delete_user' m.id %}" class="dash-btn dash-blue dash-small"
+                           onclick="return confirm('Delete this medical store?');">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="text-align:center;">No medical stores available.</td></tr>
+                {% endfor %}
+            </table>
+        </section>
+
+
+        <!-- PAGE 4: Manage Pet Owners -->
+        <section id="manage-pet-owners" class="dash-page hide">
+            <h2 class="dash-title">Pet Owner Management</h2>
+
+            <table class="dash-table">
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Doctor</th>
+                    <th>Actions</th>
+                </tr>
+                {% for p in pet_owners %}
+                <tr>
+                    <td>{{ p.username }}</td>
+                    <td>{{ p.email|default:"N/A" }}</td>
+                    <td>{{ p.head.username }}</td>
+                    <td>
+                        <a href="{% url 'adminapp:edit_user' p.id %}" class="dash-btn dash-blue dash-small">Edit</a>
+                        <a href="{% url 'adminapp:delete_user' p.id %}" class="dash-btn dash-blue dash-small"
+                           onclick="return confirm('Delete this pet owner?');">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="text-align:center;">No pet owners available.</td></tr>
+                {% endfor %}
+            </table>
+        </section>
+
+
+        <!-- PAGE 5: Add Doctor -->
+        <section id="add-doctor" class="dash-page hide">
+            <h2 class="dash-title">Create New Doctor Profile</h2>
+
+            <form class="dash-form" method="POST" action="{% url 'adminapp:add_doctor' %}">
+                {% csrf_token %}
+
+                <input type="text" class="dash-input" placeholder="Full Name" name="username" required>
+                <input type="email" class="dash-input" placeholder="Email Address" name="email" required>
+                <input type="password" class="dash-input" placeholder="Create Password" name="password" required>
+                <input type="text" name="head" class="dash-input" value="{{ request.user.username }}" readonly>
+                
+
+                <div class="dash-form-buttons">
+                    <button type="submit" class="dash-btn dash-green">Save Doctor</button>
+                    <button type="button" class="dash-btn dash-outline" data-page="manage-doctors">Cancel</button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+</div>
+
+<script src="{% static 'js/dashboard.js' %}"></script>
+
+</body>
+</html>

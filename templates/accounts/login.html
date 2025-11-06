@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare Login</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-box">
+        <img src="{% static 'images/logos/logo.png' %}" class="logo" alt="VetCare Logo">
+        <h3>Welcome Back</h3>
+
+        <form method="POST" action="">
+            {% csrf_token %}
+           <input type="text" name="Username" placeholder="Username" required> 
+
+            <input type="password" placeholder="Password"  name="Password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <a href="#" class="forgot">Forgot Password?</a>
+    </div>
+</div>
+
+</body>
+</html>
