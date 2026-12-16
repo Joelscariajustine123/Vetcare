@@ -1,29 +1,24 @@
-from django.shortcuts import render, redirect # type: ignore
-from django.contrib.auth import authenticate, login, logout # type: ignore
+from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login, logout
 
-from django.shortcuts import render, redirect # type: ignore
-from django.contrib.auth import authenticate, login # type: ignore
-from .models import User
+# Where each role lands after logging in
+ROLE_HOME = {
+    'admin': 'adminapp:home',
+    'doctor': 'doctor:dashboard',
+    'pet_owner': 'pet_owner:home',
+}
+
 
 def login_view(request):
     if request.method == "POST":
-        username = request.POST['Username']
-        password = request.POST['Password']
+        username = request.POST.get('Username', '').strip()
+        password = request.POST.get('Password', '')
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
-            # Redirect based on role
-            if user.role == 'admin':
-                return redirect('adminapp:home')  
-            elif user.role == 'doctor':
-                return redirect('doctor:dashboard')  
-            elif user.role == 'pet_owner':
-                return redirect('pet_owner:home') 
-            else:
-                return redirect('accounts:login') 
+            return redirect(ROLE_HOME.get(user.role, 'accounts:login'))
 
-        else:
-            return render(request, "accounts/login.html", {"error": "Invalid credentials"})
+        return render(request, "accounts/login.html", {"error": "Invalid credentials"})
 
     return render(request, "accounts/login.html")
 
@@ -31,4 +26,3 @@ def login_view(request):
 def logout_view(request):
     logout(request)
     return redirect('accounts:login')
- 

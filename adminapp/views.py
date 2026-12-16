@@ -1,9 +1,16 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+from django.db.models import Q
+from accounts.decorators import role_required
 from accounts.forms import CustomUserChangeForm
 from accounts.models import User
 
-@login_required
+
+def _managed_users(admin):
+    """Users in this admin's tree: their doctors, and the pet owners / medical stores under those doctors."""
+    return User.objects.filter(Q(head=admin) | Q(head__head=admin))
+
+
+@role_required('admin')
 def Home(request):
     # Doctors under this admin
     doctors = User.objects.filter(role='doctor', head=request.user)
@@ -20,16 +27,16 @@ def Home(request):
         'total_pet_owners': pet_owners.count(),
         'total_medical_stores': medical_stores.count(),
         'total_pets_registered': 0,
-        'doctors':doctors,
-        'medical_stores':medical_stores,
-        'pet_owners':pet_owners
+        'doctors': doctors,
+        'medical_stores': medical_stores,
+        'pet_owners': pet_owners,
     }
     return render(request, 'admin/dashboard.html', context)
 
 
-@login_required
+@role_required('admin')
 def edit_user(request, user_id):
-    user = get_object_or_404(User, id=user_id)
+    user = get_object_or_404(_managed_users(request.user), id=user_id)
 
     form = CustomUserChangeForm(request.POST or None, instance=user)
 
@@ -40,29 +47,30 @@ def edit_user(request, user_id):
 
     return render(request, 'admin/edit_user.html', {'form': form, 'user_obj': user})
 
-@login_required
+
+@role_required('admin')
 def delete_user(request, user_id):
-    user = get_object_or_404(User, id=user_id)
+    user = get_object_or_404(_managed_users(request.user), id=user_id)
     user.delete()
     return redirect('adminapp:home')
 
-@login_required
+
+@role_required('admin')
 def add_doctor(request):
     if request.method == "POST":
-        username = request.POST.get('username')
-        email = request.POST.get('email')
-        password = request.POST.get('password')
+        username = (request.POST.get('username') or '').strip()
+        email = (request.POST.get('email') or '').strip()
+        password = request.POST.get('password') or ''
 
-        # Create new doctor under this admin
-        doctor = User.objects.create(
-            username=username,
-            email=email,
-            role='doctor',
-            head=request.user   # ✅ Assign logged-in admin as head
-        )
-        doctor.set_password(password)
-        doctor.save()
-
-        return redirect('adminapp:home')
+        # Skip invalid input instead of crashing on a duplicate username or empty password
+        if username and password and not User.objects.filter(username=username).exists():
+            # Create new doctor under this admin; create_user hashes the password
+            User.objects.create_user(
+                username=username,
+                email=email,
+                password=password,
+                role='doctor',
+                head=request.user,  # assign logged-in admin as head
+            )
 
     return redirect('adminapp:home')

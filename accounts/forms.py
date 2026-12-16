@@ -32,7 +32,9 @@ class CustomUserCreationForm(UserCreationForm):
                 admin_id = self.data.get('admin_head')  # admin selected first
                 if admin_id:
                     self.fields['head'].queryset = User.objects.filter(role='doctor', head_id=admin_id)
-            elif role == 'medical_store':
+
+            # ✅ Medical store → choose doctor under selected admin
+            elif role == 'medical':
                 admin_id = self.data.get('admin_head')
                 if admin_id:
                     self.fields['head'].queryset = User.objects.filter(role='doctor', head_id=admin_id)
