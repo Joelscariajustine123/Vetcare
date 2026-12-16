@@ -37,7 +37,7 @@ class User(AbstractUser):
                 raise ValidationError("Pet Owner must be assigned under a Doctor.")
 
         # Medical Store must have a doctor as head
-        if self.role == 'medical_store':
+        if self.role == 'medical':
             if not self.head or self.head.role != 'doctor':
                 raise ValidationError("Medical Store must be assigned under a Doctor.")
 

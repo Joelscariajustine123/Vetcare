@@ -1,13 +1,11 @@
-from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
+from accounts.decorators import role_required
 from accounts.models import User
-from doctor.models import Appointment 
-from django.shortcuts import render, redirect
-from .models import *
+from doctor.models import Appointment
+from .models import Pet, MedicalReport
 
 
-
-
-@login_required
+@role_required('pet_owner')
 def owner_dashboard(request):
     owner = request.user
     pets = Pet.objects.filter(owner=owner).prefetch_related('reports')
@@ -25,17 +23,17 @@ def owner_dashboard(request):
     })
 
 
-
-@login_required
+@role_required('pet_owner')
 def book_appointment(request):
     if request.method == "POST":
-        pet_id = request.POST.get('pet')
-        doctor_id = request.POST.get('doctor')
         date = request.POST.get('date')
         time = request.POST.get('time')
+        if not (date and time):
+            return redirect('pet_owner:home')
 
-        pet = Pet.objects.get(id=pet_id)
-        doctor = User.objects.get(id=doctor_id)
+        # The pet must belong to this owner; the doctor is always the owner's own doctor
+        pet = get_object_or_404(Pet, id=request.POST.get('pet'), owner=request.user)
+        doctor = get_object_or_404(User, id=request.user.head_id, role='doctor')
 
         Appointment.objects.create(
             pet_owner=request.user,
@@ -45,20 +43,21 @@ def book_appointment(request):
             time=time
         )
 
-        return redirect('pet_owner:home')
-
     return redirect('pet_owner:home')
 
-@login_required
+
+@role_required('pet_owner')
 def add_pet(request):
     if request.method == "POST":
-        Pet.objects.create(
-            owner=request.user,
-            name=request.POST.get("name"),
-            species=request.POST.get("species"),
-            breed=request.POST.get("breed"),
-            age=request.POST.get("age") or None,
-            photo=request.FILES.get("image")   # ✅ CORRECT
-        )
-        return redirect('pet_owner:home')  # ✅ also fix redirect name
+        name = (request.POST.get("name") or '').strip()
+        species = (request.POST.get("species") or '').strip()
+        if name and species:
+            Pet.objects.create(
+                owner=request.user,
+                name=name,
+                species=species,
+                breed=request.POST.get("breed") or None,
+                age=request.POST.get("age") or None,
+                photo=request.FILES.get("image"),
+            )
     return redirect('pet_owner:home')

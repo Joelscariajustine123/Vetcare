@@ -277,7 +277,7 @@
             "age": "{{ pet.age|default:'-' }}",
               "owner": "{{ request.user.username|escapejs }}",
                 "contact": "{{ request.user.email|default:'-'|escapejs }}",
-                  "photo": "{% if pet.photo %}{{ pet.photo.url }}{% else %}{% static 'images/others/pet-placeholder.png' %}{% endif %}",
+                  "photo": "{% if pet.photo %}{{ pet.photo.url }}{% else %}{% static 'images/logos/logo.png' %}{% endif %}",
                     "reports": [
                       {% for r in pet.reports.all %}
     {

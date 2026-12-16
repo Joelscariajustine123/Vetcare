@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Appointments - VetCare</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  <style>
+    .appt-container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 25px 35px;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+    }
+    .appt-container h2 { color: #2c3e50; margin-bottom: 12px; }
+    .appt-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .appt-table th { background: #3498db; color: #fff; padding: 10px; text-align: left; font-size: 14px; }
+    .appt-table td { padding: 10px; border-bottom: 1px solid #ddd; font-size: 14px; }
+    .appt-table tr:hover { background: #f3f8ff; }
+  </style>
+</head>
+
+<body>
+  <div class="appt-container">
+    <a href="{% url 'doctor:dashboard' %}">&larr; Back to dashboard</a>
+    <h2>My Appointments</h2>
+
+    <table class="appt-table">
+      <thead>
+        <tr>
+          <th>Pet</th>
+          <th>Pet Owner</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td>{{ a.pet_name }}</td>
+          <td>{{ a.pet_owner.username }}</td>
+          <td>{{ a.date }}</td>
+          <td>{{ a.time }}</td>
+          <td>{{ a.status }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;">No appointments scheduled.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+
+</html>
